@@ -1,0 +1,123 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { requireUser } from '@/lib/supabase/server'
+import { generateCardSlug } from '@/lib/cards/slug'
+import { fieldErrors } from '@/lib/auth/schemas'
+import { rateLimitAsync } from '@/lib/auth/rate-limit'
+import { DEFAULT_TEMPLATE } from '@/lib/templates'
+import { graduationSchema } from '@/lib/templates/graduation/schema'
+import { MAX_DRAFT_CARDS } from '@/lib/media/limits'
+
+const HOUR = 3_600_000
+
+export type ActionState = {
+  ok?: true
+  error?: string
+  fieldErrors?: Record<string, string>
+  savedAt?: string
+}
+
+export async function createCardAction(): Promise<ActionState> {
+  const { supabase, user } = await requireUser()
+
+  const limit = await rateLimitAsync(`create-card:${user.id}`, { limit: 10, windowMs: HOUR })
+  if (!limit.ok) return { error: 'Demasiadas cartas creadas. Inténtalo más tarde.' }
+
+  const { count } = await supabase
+    .from('cards')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', user.id)
+    .eq('status', 'draft')
+
+  if ((count ?? 0) >= MAX_DRAFT_CARDS) {
+    return { error: `Puedes tener ${MAX_DRAFT_CARDS} borradores a la vez. Publica o elimina uno.` }
+  }
+
+  const { data: card, error } = await supabase
+    .from('cards')
+    .insert({
+      user_id: user.id,
+      template_slug: DEFAULT_TEMPLATE,
+      slug: generateCardSlug(),
+      status: 'draft',
+    })
+    .select('id')
+    .single()
+
+  if (error || !card) return { error: 'No pudimos crear la carta. Inténtalo de nuevo.' }
+
+  await supabase.from('card_content').insert({ card_id: card.id, data: {} })
+
+  revalidatePath('/admin')
+  redirect(`/admin/cards/${card.id}`)
+}
+
+export async function saveCardAction(input: { cardId: string; data: unknown }): Promise<ActionState> {
+  const { supabase, user } = await requireUser()
+
+  const { data: card } = await supabase
+    .from('cards')
+    .select('id')
+    .eq('id', input.cardId)
+    .eq('user_id', user.id)
+    .maybeSingle()
+
+  if (!card) return { error: 'No encontramos esa carta.' }
+
+  // Drafts may be saved incomplete; publish validates the full schema.
+  const parsed = graduationSchema.partial().safeParse(input.data)
+  if (!parsed.success) {
+    return { error: 'Revisa los campos marcados.', fieldErrors: fieldErrors(parsed.error) }
+  }
+
+  const { error } = await supabase
+    .from('card_content')
+    .upsert({ card_id: card.id, data: parsed.data }, { onConflict: 'card_id' })
+
+  if (error) return { error: 'No pudimos guardar los cambios.' }
+
+  return { ok: true as const, savedAt: new Date().toISOString() }
+}
+
+export async function deleteCardAction(cardId: string): Promise<ActionState> {
+  const { supabase, user } = await requireUser()
+
+  const { data: card } = await supabase
+    .from('cards')
+    .select('id, paid_at, status')
+    .eq('id', cardId)
+    .eq('user_id', user.id)
+    .maybeSingle()
+
+  if (!card) return { error: 'No encontramos esa carta.' }
+  if (card.paid_at) return { error: 'Una carta publicada no se puede eliminar. Despublícala primero.' }
+
+  const { data: media } = await supabase.from('media').select('object_key').eq('card_id', card.id)
+  if (media && media.length > 0) {
+    await supabase.storage.from('cards').remove(media.map((item) => item.object_key))
+  }
+
+  const { error } = await supabase.from('cards').delete().eq('id', card.id).eq('user_id', user.id)
+  if (error) return { error: 'No pudimos eliminar la carta.' }
+
+  revalidatePath('/admin')
+  redirect('/admin')
+}
+
+export async function unpublishCardAction(cardId: string): Promise<ActionState> {
+  const { supabase, user } = await requireUser()
+
+  const { error } = await supabase
+    .from('cards')
+    .update({ status: 'draft' })
+    .eq('id', cardId)
+    .eq('user_id', user.id)
+
+  if (error) return { error: 'No pudimos despublicar la carta.' }
+
+  revalidatePath('/admin')
+  revalidatePath(`/admin/cards/${cardId}`)
+  return { ok: true as const }
+}

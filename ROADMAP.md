@@ -21,7 +21,9 @@ Status of the v0 build. Code phases are done and verified locally; the unchecked
 
 ## Pending (needs accounts and keys)
 
-- [ ] Create the Supabase project and apply migrations 1–4
+- [x] Create the Supabase project (`detalleqr`, `sa-east-1`) and apply migrations 1–5
+- [ ] Copy `SUPABASE_SERVICE_ROLE_KEY` from the dashboard into `.env.local`
+- [ ] Disable email confirmation and set the site/redirect URLs in Supabase Auth
 - [ ] Verify the Resend domain and set `EMAIL_FROM`
 - [ ] Configure the Stripe webhook and `STRIPE_WEBHOOK_SECRET`
 - [ ] Activate the Supabase "send email" hook (password recovery)

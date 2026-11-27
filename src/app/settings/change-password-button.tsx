@@ -58,7 +58,7 @@ export function ChangePasswordButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center justify-between px-4 py-4 text-left text-sm font-extrabold hover:bg-background"
+        className="flex w-full items-center justify-between px-4 py-4 text-left text-sm font-semibold transition hover:bg-muted"
       >
         Cambiar contraseña
         <ChevronRight className="size-4 text-muted-foreground" />
@@ -67,14 +67,14 @@ export function ChangePasswordButton() {
         {done ? (
           <>
             <p className="mt-4 text-sm font-medium leading-6 text-muted-foreground">Tu contraseña se actualizó.</p>
-            <Button onClick={close} className="mt-5 h-11 w-full rounded-full bg-accent-strong font-black">
+            <Button onClick={close} className="mt-5 h-11 w-full rounded-lg bg-primary font-semibold">
               Entendido
             </Button>
           </>
         ) : (
           <form noValidate onSubmit={onSubmit} className="mt-4 flex flex-col gap-4">
             {formError ? (
-              <p role="alert" className="rounded-2xl bg-red-50 p-3 text-xs font-semibold text-red-700">
+              <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-xs font-semibold text-destructive">
                 {formError}
               </p>
             ) : null}
@@ -112,7 +112,7 @@ export function ChangePasswordButton() {
             <Button
               type="submit"
               disabled={pending}
-              className="h-11 w-full rounded-full bg-accent-strong font-black disabled:opacity-60"
+              className="h-11 w-full rounded-lg bg-primary font-semibold disabled:opacity-60"
             >
               {pending ? 'Guardando…' : 'Guardar'}
             </Button>

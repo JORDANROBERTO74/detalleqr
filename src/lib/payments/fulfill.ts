@@ -28,6 +28,7 @@ export async function fulfillFromSession(session: Stripe.Checkout.Session): Prom
       status: 'paid',
       paid_at: new Date().toISOString(),
       amount_total: session.amount_total ?? null,
+      currency: session.currency ?? 'usd',
       stripe_payment_intent: paymentIntentId(session),
     })
     .eq('stripe_session_id', session.id)

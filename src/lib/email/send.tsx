@@ -6,7 +6,7 @@ import { PaymentConfirmedEmail } from '@/emails/payment-confirmed-email'
 import { WelcomeEmail } from '@/emails/welcome-email'
 import { buildAdminUrl, buildForgotUrl } from './links'
 import { qrPng } from '@/lib/qr/generate'
-import { formatUsd } from '@/lib/payments/price'
+import { formatCurrency } from '@/lib/payments/price'
 
 const DEFAULT_FROM = 'DetalleQR <onboarding@resend.dev>'
 
@@ -75,7 +75,7 @@ export async function sendPaymentEmail(
   to: string,
   input: { amountCents: number; currency: string; cardUrl: string }
 ): Promise<boolean> {
-  const amount = formatUsd(input.amountCents)
+  const amount = formatCurrency(input.amountCents, input.currency)
   const qr = await qrPng(input.cardUrl)
 
   return sendEmail({

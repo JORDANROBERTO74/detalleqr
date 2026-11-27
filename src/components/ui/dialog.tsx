@@ -4,6 +4,7 @@ import { useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { lockScroll, unlockScroll } from '@/lib/scroll-lock'
+import { trapFocus } from '@/lib/focus-trap'
 
 type DialogProps = {
   open: boolean
@@ -17,12 +18,18 @@ type DialogProps = {
 // Escape closes, the backdrop closes, and the close button gets focus on open (not on every render).
 export function Dialog({ open, onClose, title, eyebrow, role = 'dialog', children }: DialogProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
   const titleId = useId()
 
   useEffect(() => {
     onCloseRef.current = onClose
   })
+
+  useEffect(() => {
+    if (!open || !panelRef.current) return
+    return trapFocus(panelRef.current)
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -43,13 +50,14 @@ export function Dialog({ open, onClose, title, eyebrow, role = 'dialog', childre
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <div
+        ref={panelRef}
         role={role}
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(event) => event.stopPropagation()}
-        className="case-reveal w-full max-w-sm rounded-xl bg-card p-6 shadow-2xl"
+        className="w-full max-w-sm rounded-xl bg-card p-6 shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div>

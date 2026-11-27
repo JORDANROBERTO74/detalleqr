@@ -45,7 +45,9 @@ export type OrderRow = {
   user_id: string
   email: string
   stripe_session_id: string | null
+  stripe_payment_intent: string | null
   amount_cents: number
+  amount_total: number | null
   currency: string
   coupon_code: string | null
   status: OrderStatus
@@ -98,6 +100,8 @@ export type Database = {
           email: string
           amount_cents: number
           stripe_session_id?: string | null
+          stripe_payment_intent?: string | null
+          amount_total?: number | null
           currency?: string
           coupon_code?: string | null
           status?: OrderStatus

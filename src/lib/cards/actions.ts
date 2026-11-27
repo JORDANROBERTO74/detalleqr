@@ -7,7 +7,7 @@ import { generateCardSlug } from '@/lib/cards/slug'
 import { fieldErrors } from '@/lib/auth/schemas'
 import { rateLimitAsync } from '@/lib/auth/rate-limit'
 import { DEFAULT_TEMPLATE } from '@/lib/templates'
-import { graduationSchema } from '@/lib/templates/graduation/schema'
+import { parseCardContentForSave } from './validation'
 import { MAX_DRAFT_CARDS } from '@/lib/media/limits'
 
 const HOUR = 3_600_000
@@ -59,17 +59,25 @@ export async function saveCardAction(input: { cardId: string; data: unknown }): 
 
   const { data: card } = await supabase
     .from('cards')
-    .select('id')
+    .select('id, status')
     .eq('id', input.cardId)
     .eq('user_id', user.id)
     .maybeSingle()
 
   if (!card) return { error: 'No encontramos esa carta.' }
 
-  // Drafts may be saved incomplete; publish validates the full schema.
-  const parsed = graduationSchema.partial().safeParse(input.data)
+  // A published card is live behind a printed QR: saving invalid content would
+  // take it offline. Drafts may be saved incomplete.
+  const parsed = parseCardContentForSave(input.data, card.status === 'published')
+
   if (!parsed.success) {
-    return { error: 'Revisa los campos marcados.', fieldErrors: fieldErrors(parsed.error) }
+    return {
+      error:
+        card.status === 'published'
+          ? 'Completa los campos marcados para mantener tu carta publicada.'
+          : 'Revisa los campos marcados.',
+      fieldErrors: fieldErrors(parsed.error),
+    }
   }
 
   const { error } = await supabase
@@ -96,7 +104,8 @@ export async function deleteCardAction(cardId: string): Promise<ActionState> {
 
   const { data: media } = await supabase.from('media').select('object_key').eq('card_id', card.id)
   if (media && media.length > 0) {
-    await supabase.storage.from('cards').remove(media.map((item) => item.object_key))
+    const { error: storageError } = await supabase.storage.from('cards').remove(media.map((item) => item.object_key))
+    if (storageError) return { error: 'No pudimos borrar los archivos de la carta. Inténtalo de nuevo.' }
   }
 
   const { error } = await supabase.from('cards').delete().eq('id', card.id).eq('user_id', user.id)

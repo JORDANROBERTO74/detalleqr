@@ -5,37 +5,42 @@ import { StatusBadge } from './status-badge'
 
 const dateFormat = new Intl.DateTimeFormat('es-BO', { day: 'numeric', month: 'short', year: 'numeric' })
 
-export function CardList({ cards }: { cards: CardSummary[] }) {
+export function CardList({ cards, truncated = false }: { cards: CardSummary[]; truncated?: boolean }) {
   return (
-    <ul role="list" className="grid gap-4 sm:grid-cols-2">
-      {cards.map((card) => (
-        <li key={card.id}>
-          <Link
-            href={`/admin/cards/${card.id}`}
-            className="group flex h-full flex-col justify-between rounded-xl border border-border bg-card p-5 transition hover:border-primary/40"
-          >
-            <div>
-              <div className="flex items-start justify-between gap-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                  Graduación
+    <div className="flex flex-col gap-3">
+      <ul role="list" className="grid gap-4 sm:grid-cols-2">
+        {cards.map((card) => (
+          <li key={card.id}>
+            <Link
+              href={`/admin/cards/${card.id}`}
+              className="group flex h-full flex-col justify-between rounded-xl border border-border bg-card p-5 transition hover:border-primary/40"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    Graduación
+                  </p>
+                  <StatusBadge status={card.status} paid={Boolean(card.paid_at)} />
+                </div>
+                <h2 className="mt-3 font-serif text-xl tracking-tight">
+                  {card.status === 'published' ? 'Tu carta publicada' : 'Carta sin terminar'}
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Creada el {dateFormat.format(new Date(card.created_at))}
                 </p>
-                <StatusBadge status={card.status} paid={Boolean(card.paid_at)} />
               </div>
-              <h2 className="mt-3 font-serif text-xl tracking-tight">
-                {card.status === 'published' ? 'Tu carta publicada' : 'Carta sin terminar'}
-              </h2>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Creada el {dateFormat.format(new Date(card.created_at))}
-              </p>
-            </div>
-            <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-              Abrir
-              <ArrowUpRight className="size-4" aria-hidden="true" />
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+              <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                Abrir
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {truncated ? (
+        <p className="text-xs text-muted-foreground">Mostrando las 50 cartas más recientes.</p>
+      ) : null}
+    </div>
   )
 }
 

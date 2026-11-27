@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|api/stripe/webhook|api/cron/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
 }
 
 // Refreshes the Supabase session cookies on every request. Route protection lives
@@ -16,6 +16,13 @@ export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   if (!url || !key) return response
+
+  // Anonymous visitors (landing, public cards) have nothing to refresh; skipping
+  // the Auth round trip keeps the public page off Supabase Auth's latency.
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith('sb-') && cookie.name.includes('auth-token'))
+  if (!hasAuthCookie) return response
 
   const supabase = createServerClient(url, key, {
     cookieOptions: {

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { requireUser } from '@/lib/supabase/server'
+import { rateLimitAsync } from '@/lib/auth/rate-limit'
 import { extensionFor, isAllowedMime, maxBytesFor, validateMedia } from '@/lib/media/limits'
 
 const bodySchema = z.object({
@@ -27,6 +28,9 @@ export async function POST(request: Request) {
 
   const { supabase, user } = await requireUser()
 
+  const limit = await rateLimitAsync(`presign:${user.id}`, { limit: 60, windowMs: 3_600_000 })
+  if (!limit.ok) return NextResponse.json({ error: 'Demasiadas subidas seguidas. Espera un momento.' }, { status: 429 })
+
   const { data: card } = await supabase
     .from('cards')
     .select('id')
@@ -46,7 +50,7 @@ export async function POST(request: Request) {
   }
 
   const mediaId = crypto.randomUUID()
-  const objectKey = `cards/${card.id}/${mediaId}.${extensionFor(mime)}`
+  const objectKey = `${card.id}/${mediaId}.${extensionFor(mime)}`
 
   const { data, error } = await supabase.storage.from('cards').createSignedUploadUrl(objectKey)
   if (error || !data) return NextResponse.json({ error: 'No pudimos preparar la subida.' }, { status: 500 })

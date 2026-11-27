@@ -31,7 +31,19 @@ const productionHeaders = [
 const nextConfig = {
   poweredByHeader: false,
   images: {
-    remotePatterns: [{ protocol: 'https', hostname: '*.supabase.co' }],
+    // Restrict the optimizer to this project's Storage host when the URL is known.
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: (() => {
+          try {
+            return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
+          } catch {
+            return '*.supabase.co'
+          }
+        })(),
+      },
+    ],
   },
   async headers() {
     return [

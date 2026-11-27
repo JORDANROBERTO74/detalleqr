@@ -5,6 +5,7 @@ import { getAuthUser } from "@/lib/supabase/server";
 import { signOutAction } from "@/lib/auth/actions";
 import { ThemePreference } from "@/components/theme-preference";
 import { ChangePasswordButton } from "./change-password-button";
+import { DeleteAccountButton } from "./delete-account-button";
 
 export const metadata: Metadata = {
   title: "Ajustes",
@@ -90,6 +91,15 @@ export default async function SettingsPage() {
               Cerrar sesión
             </button>
           </form>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          Zona de riesgo
+        </h2>
+        <div className="overflow-hidden rounded-xl border border-destructive/30 bg-card">
+          <DeleteAccountButton />
         </div>
       </section>
     </div>

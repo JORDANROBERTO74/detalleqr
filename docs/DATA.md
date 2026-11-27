@@ -7,14 +7,14 @@ Four tables plus Supabase Storage. PostgreSQL, `timestamptz`, `text` + `check` c
 | `cards` | one row per card | `user_id → auth.users`, `slug` unique, `status` draft/published |
 | `card_content` | the template payload | `card_id` PK, `data jsonb` |
 | `media` | uploaded files | `card_id → cards`, `object_key` unique |
-| `orders` | one payment per card | `card_id` unique, `stripe_session_id` unique |
+| `orders` | one payment per card | `card_id` unique, `stripe_session_id` unique, `stripe_payment_intent` |
 
 ## Rules in the database
 
-- `cards_enforce_publish_rules`: `status='published'` requires `paid_at`; sets `published_at`.
+- `cards_enforce_publish_rules`: `status='published'` requires `paid_at`; sets `published_at`. A user JWT can never change `paid_at`, `published_at`, `slug`, `user_id`, or publish an unpaid card — only the service role or direct SQL can.
 - `card_content_set_updated_at`: maintains `updated_at`.
 - `orders.card_id` is unique: a second Checkout session reuses the row instead of creating another charge path.
-- Media objects live at `cards/{card_id}/{media_id}.{ext}`; the folder is the authorization boundary.
+- Media objects live at `{card_id}/{media_id}.{ext}`; the first folder is the authorization boundary (the bucket-level limits cap size and MIME).
 
 ## RLS
 

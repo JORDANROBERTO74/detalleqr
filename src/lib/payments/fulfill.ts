@@ -6,6 +6,11 @@ import { siteUrl } from '@/lib/email/links'
 
 export type FulfillResult = 'paid' | 'pending' | 'already' | 'ignored'
 
+function paymentIntentId(session: Stripe.Checkout.Session): string | null {
+  if (typeof session.payment_intent === 'string') return session.payment_intent
+  return session.payment_intent?.id ?? null
+}
+
 /**
  * Publishes a paid card. Called from the webhook, the ready page and the
  * status endpoint — all three race on purpose, and only one wins the
@@ -19,10 +24,15 @@ export async function fulfillFromSession(session: Stripe.Checkout.Session): Prom
 
   const { data: claimed, error } = await supabase
     .from('orders')
-    .update({ status: 'paid', paid_at: new Date().toISOString() })
+    .update({
+      status: 'paid',
+      paid_at: new Date().toISOString(),
+      amount_total: session.amount_total ?? null,
+      stripe_payment_intent: paymentIntentId(session),
+    })
     .eq('stripe_session_id', session.id)
     .eq('status', 'pending')
-    .select('id, email, amount_cents, currency, card_id')
+    .select('id, email, amount_cents, amount_total, currency, card_id')
     .maybeSingle()
 
   if (error) throw error
@@ -41,7 +51,7 @@ export async function fulfillFromSession(session: Stripe.Checkout.Session): Prom
 
   if (card) {
     await sendPaymentEmail(claimed.email, {
-      amountCents: claimed.amount_cents,
+      amountCents: claimed.amount_total ?? claimed.amount_cents,
       currency: claimed.currency,
       cardUrl: `${siteUrl()}/c/${card.slug}`,
     })
@@ -53,4 +63,14 @@ export async function fulfillFromSession(session: Stripe.Checkout.Session): Prom
 export async function fulfillCheckoutSession(sessionId: string): Promise<FulfillResult> {
   const session = await getStripe().checkout.sessions.retrieve(sessionId)
   return fulfillFromSession(session)
+}
+
+/** Refunds and chargebacks only change the order state; the card stays online. */
+export async function markOrderByPaymentIntent(
+  paymentIntent: string | null,
+  status: 'refunded' | 'disputed'
+): Promise<void> {
+  if (!paymentIntent) return
+  const supabase = createAdminClient()
+  await supabase.from('orders').update({ status }).eq('stripe_payment_intent', paymentIntent)
 }

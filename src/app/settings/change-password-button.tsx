@@ -58,15 +58,15 @@ export function ChangePasswordButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center justify-between px-4 py-4 text-left text-sm font-extrabold hover:bg-slate-50"
+        className="flex w-full items-center justify-between px-4 py-4 text-left text-sm font-extrabold hover:bg-background"
       >
         Cambiar contraseña
-        <ChevronRight className="size-4 text-slate-300" />
+        <ChevronRight className="size-4 text-muted-foreground" />
       </button>
       <Dialog open={open} onClose={close} eyebrow="Seguridad" title="Cambiar contraseña">
         {done ? (
           <>
-            <p className="mt-4 text-sm font-medium leading-6 text-slate-600">Tu contraseña se actualizó.</p>
+            <p className="mt-4 text-sm font-medium leading-6 text-muted-foreground">Tu contraseña se actualizó.</p>
             <Button onClick={close} className="mt-5 h-11 w-full rounded-full bg-accent-strong font-black">
               Entendido
             </Button>

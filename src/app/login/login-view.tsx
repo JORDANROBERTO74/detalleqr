@@ -54,9 +54,9 @@ export function LoginView({ next, reset, authError }: LoginViewProps) {
       title="Bienvenido de nuevo."
       description="Inicia sesión para crear y editar tus cartas."
       footer={
-        <p className="mt-7 text-center text-sm font-semibold text-slate-500">
+        <p className="mt-7 text-center text-sm font-semibold text-muted-foreground">
           ¿Primera vez aquí?{' '}
-          <Link href="/signup" className="font-black text-[#FF5216]">
+          <Link href="/signup" className="font-black text-primary">
             Crear cuenta
           </Link>
         </p>
@@ -101,7 +101,7 @@ export function LoginView({ next, reset, authError }: LoginViewProps) {
             error={errors.password}
             disabled={pending}
           />
-          <Link href="/forgot-password" className="mt-2 inline-block text-xs font-black text-[#FF5216]">
+          <Link href="/forgot-password" className="mt-2 inline-block text-xs font-black text-primary">
             ¿Olvidaste tu contraseña?
           </Link>
         </div>

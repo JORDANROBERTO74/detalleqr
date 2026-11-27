@@ -57,11 +57,12 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-base font-semibold text-foreground">Tus derechos</h2>
           <p>
-            Puedes pedir acceso, corrección o eliminación de tus datos escribiendo a{' '}
+            Puedes borrar tu cuenta desde <strong className="font-semibold text-foreground">Ajustes → Eliminar mi cuenta</strong>,
+            que elimina también las cartas y sus archivos. Para cualquier otra solicitud escribe a{' '}
             <a href={`mailto:${CONTACT}`} className="font-semibold text-foreground underline underline-offset-4">
               {CONTACT}
             </a>
-            . Al borrar la cuenta se eliminan también las cartas y sus archivos.
+            .
           </p>
         </section>
 

@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { FileText } from 'lucide-react'
 import { requireUser } from '@/lib/supabase/server'
-import { getUserCards } from '@/lib/cards/queries'
+import { getUserCards, MAX_CARDS_LISTED } from '@/lib/cards/queries'
 import { CardList, NewCardButton } from '@/components/cards/card-list'
 import { CardListSkeleton } from '@/components/cards/card-list-skeleton'
 import { EmptyState } from '@/components/app/empty-state'
@@ -21,7 +21,7 @@ async function Cards() {
     )
   }
 
-  return <CardList cards={cards} />
+  return <CardList cards={cards} truncated={cards.length >= MAX_CARDS_LISTED} />
 }
 
 export default function AdminPage() {

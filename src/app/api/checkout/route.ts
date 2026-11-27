@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
+import type Stripe from 'stripe'
 import { getAuthUser } from '@/lib/supabase/server'
 import { getCardForUser } from '@/lib/cards/queries'
 import { publishBlockers } from '@/lib/cards/can-publish'
@@ -43,26 +44,42 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminClient()
-  const { data: existing } = await admin.from('orders').select('*').eq('card_id', detail.card.id).maybeSingle()
 
-  if (existing?.status === 'paid') {
+  // One order per card. The insert is idempotent, so two tabs cannot create two
+  // independent order rows (orders.card_id is unique).
+  await admin.from('orders').upsert(
+    {
+      card_id: detail.card.id,
+      user_id: user.id,
+      email: user.email ?? '',
+      amount_cents: PRICE_USD_CENTS,
+      currency: PRICE_CURRENCY,
+      status: 'pending',
+    },
+    { onConflict: 'card_id', ignoreDuplicates: true }
+  )
+
+  const { data: order } = await admin.from('orders').select('*').eq('card_id', detail.card.id).maybeSingle()
+  if (!order) return NextResponse.json({ error: 'No pudimos preparar el pago.' }, { status: 500 })
+
+  if (order.status === 'paid') {
     return NextResponse.json({ url: `/admin/cards/${detail.card.id}/ready` })
   }
 
-  // Reuse an open Checkout session instead of charging twice from two tabs.
-  if (existing?.stripe_session_id) {
-    const previous = await getStripe()
-      .checkout.sessions.retrieve(existing.stripe_session_id)
-      .catch(() => null)
+  const stripe = getStripe()
+
+  // Reuse an open Checkout session instead of opening a second charge path.
+  if (order.stripe_session_id) {
+    const previous = await stripe.checkout.sessions.retrieve(order.stripe_session_id).catch(() => null)
     if (previous?.status === 'open' && previous.url) {
       return NextResponse.json({ url: previous.url })
     }
   }
 
-  const stripe = getStripe()
   const session = await stripe.checkout.sessions.create({
     mode: 'payment',
     currency: PRICE_CURRENCY,
+    locale: 'es',
     line_items: [
       {
         quantity: 1,
@@ -86,19 +103,47 @@ export async function POST(request: Request) {
 
   if (!session.url) return NextResponse.json({ error: 'No pudimos abrir el pago.' }, { status: 502 })
 
-  if (existing) {
-    await admin.from('orders').update({ stripe_session_id: session.id, status: 'pending' }).eq('id', existing.id)
-  } else {
-    await admin.from('orders').insert({
-      card_id: detail.card.id,
-      user_id: user.id,
-      email: user.email ?? '',
-      stripe_session_id: session.id,
-      amount_cents: PRICE_USD_CENTS,
-      currency: PRICE_CURRENCY,
-      status: 'pending',
-    })
+  // Compare-and-set on the session id we read: only one request can claim it.
+  let claim = admin
+    .from('orders')
+    .update({ stripe_session_id: session.id, status: 'pending' })
+    .eq('id', order.id)
+    .eq('status', 'pending')
+
+  claim = order.stripe_session_id
+    ? claim.eq('stripe_session_id', order.stripe_session_id)
+    : claim.is('stripe_session_id', null)
+
+  const { data: claimed } = await claim.select('id')
+
+  if (claimed && claimed.length > 0) {
+    return NextResponse.json({ url: session.url })
   }
 
-  return NextResponse.json({ url: session.url })
+  // Another request won the race. Hand back its session and discard ours.
+  const { data: current } = await admin
+    .from('orders')
+    .select('status, stripe_session_id')
+    .eq('id', order.id)
+    .maybeSingle()
+
+  if (current?.status === 'paid') {
+    await expireQuietly(stripe, session)
+    return NextResponse.json({ url: `/admin/cards/${detail.card.id}/ready` })
+  }
+
+  if (current?.stripe_session_id) {
+    const winner = await stripe.checkout.sessions.retrieve(current.stripe_session_id).catch(() => null)
+    if (winner?.status === 'open' && winner.url) {
+      await expireQuietly(stripe, session)
+      return NextResponse.json({ url: winner.url })
+    }
+  }
+
+  await expireQuietly(stripe, session)
+  return NextResponse.json({ error: 'Se está preparando otro pago. Inténtalo de nuevo.' }, { status: 409 })
+}
+
+async function expireQuietly(stripe: Stripe, session: Stripe.Checkout.Session) {
+  await stripe.checkout.sessions.expire(session.id).catch(() => {})
 }

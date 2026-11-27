@@ -38,7 +38,7 @@ export function AuthInput({
         disabled={disabled}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="mt-2 h-12 w-full rounded-lg border border-slate-200 bg-slate-50 px-4 text-sm font-semibold outline-none transition focus:border-[#FF5216] focus:ring-2 focus:ring-orange-100 disabled:opacity-60 aria-[invalid=true]:border-red-400 aria-[invalid=true]:bg-red-50"
+        className="mt-2 h-12 w-full rounded-lg border border-input bg-background px-4 text-sm font-semibold outline-none transition focus:border-primary focus:ring-2 focus:ring-ring/20 disabled:opacity-60 aria-[invalid=true]:border-red-400 aria-[invalid=true]:bg-red-50"
       />
       {error ? (
         <p id={`${id}-error`} className="mt-1.5 text-xs font-semibold text-red-600">

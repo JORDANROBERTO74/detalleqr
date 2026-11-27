@@ -164,7 +164,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
     },
     info: {
       Icon: Info,
-      iconClass: 'bg-orange-50 text-primary',
+      iconClass: 'bg-primary/10 text-primary',
       role: 'status',
     },
   }[toast.variant]
@@ -182,7 +182,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
         <Icon className="size-4" aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-slate-900">{toast.title}</p>
+        <p className="truncate text-sm font-semibold text-foreground">{toast.title}</p>
         {toast.description ? (
           <p className="mt-0.5 line-clamp-2 text-xs font-medium leading-5 text-muted-foreground">
             {toast.description}
@@ -193,7 +193,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
         type="button"
         aria-label="Cerrar notificación"
         onClick={onDismiss}
-        className="flex size-8 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-muted hover:text-slate-700"
+        className="flex size-8 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground"
       >
         <X className="size-4" />
       </button>

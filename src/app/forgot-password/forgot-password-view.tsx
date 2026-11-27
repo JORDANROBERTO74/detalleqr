@@ -46,14 +46,14 @@ export function ForgotPasswordView() {
         title="Revisa tu correo."
         description="Si existe una cuenta con ese email, enviamos un enlace para restablecer la contraseña."
         footer={
-          <p className="mt-7 text-center text-sm font-semibold text-slate-500">
-            <Link href="/login" className="font-black text-[#FF5216]">
+          <p className="mt-7 text-center text-sm font-semibold text-muted-foreground">
+            <Link href="/login" className="font-black text-primary">
               Volver a iniciar sesión
             </Link>
           </p>
         }
       >
-        <p className="text-sm font-medium leading-6 text-slate-600">
+        <p className="text-sm font-medium leading-6 text-muted-foreground">
           Revisa también la carpeta de spam. El enlace caduca en unos minutos.
         </p>
       </AuthShell>
@@ -65,8 +65,8 @@ export function ForgotPasswordView() {
       title="Restablecer contraseña."
       description="Te enviaremos un enlace al email de tu cuenta (si existe)."
       footer={
-        <p className="mt-7 text-center text-sm font-semibold text-slate-500">
-          <Link href="/login" className="font-black text-[#FF5216]">
+        <p className="mt-7 text-center text-sm font-semibold text-muted-foreground">
+          <Link href="/login" className="font-black text-primary">
             Volver a iniciar sesión
           </Link>
         </p>

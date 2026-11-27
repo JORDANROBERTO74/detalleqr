@@ -4,6 +4,7 @@ import { useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { lockScroll, unlockScroll } from '@/lib/scroll-lock'
+import { trapFocus } from '@/lib/focus-trap'
 
 type SheetProps = {
   open: boolean
@@ -27,12 +28,18 @@ export function Sheet({
   children,
 }: SheetProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
   const titleId = useId()
 
   useEffect(() => {
     onCloseRef.current = onClose
   })
+
+  useEffect(() => {
+    if (!open || !panelRef.current) return
+    return trapFocus(panelRef.current)
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -53,8 +60,9 @@ export function Sheet({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-40 bg-foreground/40" onClick={onClose}>
+    <div className="fixed inset-0 z-40 bg-black/50" onClick={onClose}>
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

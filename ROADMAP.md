@@ -19,6 +19,20 @@ Status of the v0 build. Code phases are done and verified locally; the unchecked
 - [x] Privacy and terms in Spanish; docs: architecture, data, payments, auth, emails, manual steps
 - [x] Verified: `tsc --noEmit`, `eslint .`, 40 Vitest tests, `next build`
 
+## Hardening pass (audit fixes)
+
+- [x] Card list capped at 50 with a truncation note
+- [x] Billing fields and slug are server-managed (trigger); published cards readable by signed-in users
+- [x] Storage bucket size + MIME limits; upload metadata verified server-side; presign rate limited
+- [x] Upload paths moved to `{card_id}/…` so the storage policies match
+- [x] Checkout single-flight (upsert + compare-and-set); amount actually charged stored; refunds mapped
+- [x] Checklist status endpoint rate limited
+- [x] Published cards cannot be saved invalid; saves serialized
+- [x] Delete draft UI and account deletion (with storage cleanup)
+- [x] Dark-mode tokens, focus trap in dialogs/sheets, proxy skips anonymous traffic and webhooks
+- [x] Cron batch size + maxDuration
+- [x] Template slug constraint, content size cap, image optimizer host restricted
+
 ## Pending (needs accounts and keys)
 
 - [x] Create the Supabase project (`detalleqr`, `sa-east-1`) and apply migrations 1–5

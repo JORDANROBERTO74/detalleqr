@@ -3,8 +3,10 @@ import { createAdminClient } from '@/lib/supabase/admin'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 
 const DRAFT_TTL_DAYS = 14
+const BATCH_SIZE = 20
 
 /**
  * Deletes unpaid drafts older than the TTL: storage objects first, then rows.
@@ -28,7 +30,7 @@ export async function GET(request: Request) {
     .eq('status', 'draft')
     .is('paid_at', null)
     .lt('created_at', cutoff)
-    .limit(100)
+    .limit(BATCH_SIZE)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   if (!cards || cards.length === 0) return NextResponse.json({ deleted: 0, dryRun })

@@ -14,6 +14,7 @@ import { TemplateFields } from './template-fields'
 import { MediaSection } from './media-section'
 import { PreviewSheet } from './preview-sheet'
 import { PublishBar } from './publish-bar'
+import { DeleteDraftButton } from './delete-draft-button'
 
 type Props = {
   card: CardRow
@@ -32,19 +33,28 @@ export function CardForm({ card, initialContent, initialMedia }: Props) {
   const [isPending, startTransition] = useTransition()
 
   const dirtyRef = useRef(false)
+  const saveChainRef = useRef<Promise<boolean>>(Promise.resolve(true))
 
-  const saveNow = useCallback(async (data: GraduationContent): Promise<boolean> => {
-    setStatus('saving')
-    setSaveError(null)
-    const result = await saveCardAction({ cardId: card.id, data })
-    if (result.error) {
-      setStatus('error')
-      setSaveError(result.error)
-      return false
-    }
-    setFieldErrors({})
-    setStatus('saved')
-    return true
+  // Saves are serialized: an older response must never overwrite a newer edit,
+  // and beforePay() waits for the whole chain before opening Stripe.
+  const saveNow = useCallback((data: GraduationContent): Promise<boolean> => {
+    const run = saveChainRef.current.then(async () => {
+      setStatus('saving')
+      setSaveError(null)
+      const result = await saveCardAction({ cardId: card.id, data })
+      if (result.error) {
+        setStatus('error')
+        setSaveError(result.error)
+        if (result.fieldErrors) setFieldErrors(result.fieldErrors)
+        return false
+      }
+      setFieldErrors({})
+      setStatus('saved')
+      return true
+    })
+
+    saveChainRef.current = run.catch(() => false)
+    return run
   }, [card.id])
 
   useEffect(() => {
@@ -123,6 +133,11 @@ export function CardForm({ card, initialContent, initialMedia }: Props) {
             <p className="mt-1 text-sm text-muted-foreground">
               Los cambios se guardan solos. Puedes editar la carta incluso después de publicarla.
             </p>
+            {!paid ? (
+              <div className="mt-2">
+                <DeleteDraftButton cardId={card.id} />
+              </div>
+            ) : null}
           </div>
 
           <div className="flex items-center gap-3">

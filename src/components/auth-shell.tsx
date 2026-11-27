@@ -12,7 +12,7 @@ export function AuthShell({ title, description, children, footer }: AuthShellPro
   return (
     <section className="flex min-h-[calc(100vh-7rem)] flex-col justify-center py-10">
       <div className="mb-10">
-        <div className="flex size-14 items-center justify-center rounded-lg bg-orange-50 text-primary">
+        <div className="flex size-14 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <Sparkles className="size-7" />
         </div>
         <h1 className="mt-7 text-4xl font-semibold tracking-tight">{title}</h1>

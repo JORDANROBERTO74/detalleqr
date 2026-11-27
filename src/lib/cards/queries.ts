@@ -8,6 +8,9 @@ export type CardSummary = Pick<
   'id' | 'slug' | 'status' | 'template_slug' | 'paid_at' | 'created_at'
 >
 
+/** Newest cards shown in /admin; beyond this the list needs real pagination. */
+export const MAX_CARDS_LISTED = 50
+
 export type CardDetail = {
   card: CardRow
   content: GraduationContent
@@ -32,6 +35,7 @@ export const getUserCards = cache(async (userId: string): Promise<CardSummary[]>
     .select('id, slug, status, template_slug, paid_at, created_at')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
+    .limit(MAX_CARDS_LISTED)
 
   return data ?? []
 })

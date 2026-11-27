@@ -56,7 +56,7 @@ export function SignupView() {
         title="Revisa tu correo."
         description="Te enviamos un enlace para confirmar tu cuenta. Después podrás iniciar sesión."
       >
-        <p className="text-sm font-medium leading-6 text-slate-600">
+        <p className="text-sm font-medium leading-6 text-muted-foreground">
           Si no lo encuentras, revisa la carpeta de spam. El enlace caduca en unas horas.
         </p>
         <Link
@@ -74,9 +74,9 @@ export function SignupView() {
       title="Crea tu cuenta."
       description="Crea tu cuenta y empieza tu primera carta. Tarda menos de un minuto."
       footer={
-        <p className="mt-7 text-center text-sm font-semibold text-slate-500">
+        <p className="mt-7 text-center text-sm font-semibold text-muted-foreground">
           ¿Ya tienes cuenta?{' '}
-          <Link href="/login" className="font-black text-[#FF5216]">
+          <Link href="/login" className="font-black text-primary">
             Inicia sesión
           </Link>
         </p>

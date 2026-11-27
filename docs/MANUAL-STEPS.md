@@ -8,8 +8,8 @@ Everything that cannot be committed: project setup, keys and dashboard switches.
 | --- | --- |
 | Supabase project | created: `detalleqr` · ref `rijitnftliglgzequsea` · `sa-east-1` |
 | API URL | `https://rijitnftliglgzequsea.supabase.co` |
-| Migrations | applied: `email_identities`, `cards`, `rls`, `storage`, `disposable_domains` (10,115 domains) |
-| Storage bucket | `cards` created (public reads, owner writes) |
+| Migrations | applied: `email_identities`, `cards`, `rls`, `storage`, `disposable_domains`, `security_hardening`, `storage_limits`, `order_payment_details`, `data_integrity` (10,115 domains) |
+| Storage bucket | `cards` created (public reads, owner writes, 30 MB / MIME allowlist) |
 | `.env.local` | URL, anon key and `CRON_SECRET` filled |
 | **Pending** | service role key, email confirmation off, site URL, Resend, Stripe, Vercel |
 

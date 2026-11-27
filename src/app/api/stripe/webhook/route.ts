@@ -1,9 +1,14 @@
 import { NextResponse } from 'next/server'
 import type Stripe from 'stripe'
 import { getStripe } from '@/lib/payments/stripe'
-import { fulfillFromSession } from '@/lib/payments/fulfill'
+import { fulfillFromSession, markOrderByPaymentIntent } from '@/lib/payments/fulfill'
 
 export const runtime = 'nodejs'
+
+function intentId(value: string | Stripe.PaymentIntent | null): string | null {
+  if (typeof value === 'string') return value
+  return value?.id ?? null
+}
 
 export async function POST(request: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET
@@ -23,6 +28,12 @@ export async function POST(request: Request) {
     case 'checkout.session.completed':
     case 'checkout.session.async_payment_succeeded':
       await fulfillFromSession(event.data.object)
+      break
+    case 'charge.refunded':
+      await markOrderByPaymentIntent(intentId(event.data.object.payment_intent), 'refunded')
+      break
+    case 'charge.dispute.created':
+      await markOrderByPaymentIntent(intentId(event.data.object.payment_intent), 'disputed')
       break
     default:
       break

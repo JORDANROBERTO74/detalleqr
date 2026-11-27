@@ -49,8 +49,8 @@ export function ResetPasswordView() {
       title="Nueva contraseña."
       description="Elige una contraseña nueva para tu cuenta."
       footer={
-        <p className="mt-7 text-center text-sm font-semibold text-slate-500">
-          <Link href="/login" className="font-black text-[#FF5216]">
+        <p className="mt-7 text-center text-sm font-semibold text-muted-foreground">
+          <Link href="/login" className="font-black text-primary">
             Volver a iniciar sesión
           </Link>
         </p>

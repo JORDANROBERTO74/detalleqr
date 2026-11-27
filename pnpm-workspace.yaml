@@ -1,0 +1,4 @@
+# pnpm 11 settings live here, not in package.json.
+# esbuild (via vitest) needs its install script to place the binary.
+allowBuilds:
+  esbuild: true

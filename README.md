@@ -10,12 +10,12 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind 4 · Supabase (Pos
 
 ## Run it locally
 
-Requires Node.js >= 20.9 and npm.
+Requires Node.js >= 20.9 and pnpm 11 (pinned in `packageManager`; `corepack enable` installs it).
 
 ```bash
-npm install
+pnpm install
 cp .env.example .env.local   # Windows: copy .env.example .env.local
-npm run dev
+pnpm run dev
 ```
 
 Fill `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`, then in the Supabase dashboard:
@@ -30,12 +30,12 @@ Without `RESEND_API_KEY`, `STRIPE_SECRET_KEY` or the Upstash credentials the app
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Start the dev server |
-| `npm run build` | Production build (runs type checking) |
-| `npm start` | Serve the production build |
-| `npm run lint` | ESLint across the repo |
-| `npm test` | Run the Vitest unit tests |
-| `npm run email` | Preview the React Email templates |
+| `pnpm run dev` | Start the dev server |
+| `pnpm run build` | Production build (runs type checking) |
+| `pnpm start` | Serve the production build |
+| `pnpm run lint` | ESLint across the repo |
+| `pnpm test` | Run the Vitest unit tests |
+| `pnpm run email` | Preview the React Email templates |
 
 ## Flow
 

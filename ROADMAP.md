@@ -39,4 +39,4 @@ Status of the v0 build. Code phases are done and verified locally; the unchecked
 - Video duration is validated in the browser only; no transcoding.
 - No refund flow; a Stripe chargeback is resolved manually.
 - No staff panel; support uses Supabase and Stripe dashboards.
-- Package manager is npm (pnpm hung in this environment); `package-lock.json` is committed.
+- Package manager is pnpm 11 (settings live in `pnpm-workspace.yaml`); `pnpm-lock.yaml` is committed.

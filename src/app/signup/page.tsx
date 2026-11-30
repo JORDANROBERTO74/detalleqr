@@ -13,8 +13,8 @@ export default async function SignupPage() {
   if (user) redirect('/admin')
 
   return (
-    <main className="min-h-screen bg-background px-4 text-foreground sm:px-6">
-      <div className="mx-auto w-full max-w-2xl">
+    <main id="main" className="min-h-screen bg-background text-foreground">
+      <div>
         <SignupView />
       </div>
     </main>

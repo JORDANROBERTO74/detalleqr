@@ -19,8 +19,8 @@ export default async function LoginPage({
   if (user) redirect(safeNextPath(params.next))
 
   return (
-    <main className="min-h-screen bg-background px-4 text-foreground sm:px-6">
-      <div className="mx-auto w-full max-w-2xl">
+    <main id="main" className="min-h-screen bg-background text-foreground">
+      <div>
         <LoginView next={safeNextPath(params.next)} reset={params.reset === '1'} authError={params.error === 'auth'} />
       </div>
     </main>

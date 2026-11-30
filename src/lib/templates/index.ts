@@ -1,5 +1,7 @@
 import type { TemplateSlug } from '@/lib/supabase/database.types'
+import { birthdayDemo } from './birthday/demo'
 import { birthdayTemplate } from './birthday/template'
+import { graduationDemo } from './graduation/demo'
 import { graduationTemplate } from './graduation/template'
 import type { TemplateDefinition } from './types'
 
@@ -40,10 +42,21 @@ export function getTemplateOrDefault(slug: string): TemplateDefinition {
 }
 
 /** Server-safe list for the picker: no functions cross the RSC boundary. */
-export function listTemplates(): { slug: TemplateSlug; name: string; description: string }[] {
+export function listTemplates(): { slug: TemplateSlug; name: string; description: string; supportsVideo: boolean }[] {
   return (Object.keys(templates) as TemplateSlug[]).map((slug) => ({
     slug,
     name: templates[slug].name,
     description: templates[slug].description,
+    supportsVideo: templates[slug].supportsVideo,
   }))
+}
+
+/**
+ * Sample content used by the landing page and each /templates/<slug> demo.
+ * `demo.test.ts` asserts every entry parses with its own template schema, so a
+ * schema change can never leave a preview showing invalid data.
+ */
+export const templateDemos: Record<TemplateSlug, Record<string, unknown>> = {
+  graduation: graduationDemo,
+  birthday: birthdayDemo,
 }

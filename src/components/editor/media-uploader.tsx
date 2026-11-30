@@ -161,7 +161,10 @@ export function MediaUploader({ cardId, kind, disabled, onUploaded, onBusyChange
               </div>
               {!job.error ? (
                 <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full bg-primary transition-all" style={{ width: `${job.progress}%` }} />
+                  <div
+                    className="h-full bg-primary transition-[width] duration-200"
+                    style={{ width: `${job.progress}%` }}
+                  />
                 </div>
               ) : null}
             </li>

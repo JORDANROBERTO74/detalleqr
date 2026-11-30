@@ -14,8 +14,9 @@ async function Cards() {
     return (
       <EmptyState
         icon={<FileText className="size-8" aria-hidden="true" />}
-        title="Todavía no tienes cartas"
+        title="Todavía no has creado ninguna carta"
         description="Elige una plantilla y empieza: fotos, dedicatoria y, si quieres, un video."
+        headingLevel="h2"
         action={<NewCardButton />}
       />
     )

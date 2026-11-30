@@ -2,11 +2,11 @@
 
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, Loader2 } from 'lucide-react'
+import { ArrowUpRight, Check, Loader2 } from 'lucide-react'
 import { createCardAction } from '@/lib/cards/actions'
 import type { TemplateSlug } from '@/lib/supabase/database.types'
 
-type Option = { slug: TemplateSlug; name: string; description: string }
+type Option = { slug: TemplateSlug; name: string; description: string; supportsVideo: boolean }
 
 export function TemplatePicker({ options }: { options: Option[] }) {
   const [selected, setSelected] = useState<TemplateSlug>(options[0].slug)
@@ -31,47 +31,61 @@ export function TemplatePicker({ options }: { options: Option[] }) {
           const id = `template-${option.slug}`
 
           return (
-            <div
+            /* The label wraps the whole card: no dead zones, one hit target. */
+            <label
               key={option.slug}
-              className={`rounded-xl border p-4 transition ${
-                active ? 'border-primary bg-primary/5' : 'border-border bg-card hover:border-primary/40'
+              htmlFor={id}
+              className={`flex cursor-pointer flex-col rounded-xl border p-4 transition-[border-color,background-color,box-shadow] ${
+                active
+                  ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                  : 'border-border bg-card hover:border-primary/40'
               }`}
             >
-              <div className="flex items-start gap-3">
-                <input
-                  type="radio"
-                  id={id}
-                  name="template"
-                  value={option.slug}
-                  checked={active}
-                  onChange={() => setSelected(option.slug)}
-                  className="mt-1 size-4 accent-primary"
-                />
-                <div className="min-w-0">
-                  <label htmlFor={id} className="block cursor-pointer text-sm font-semibold">
-                    {option.name}
-                  </label>
-                  <p className="mt-1 text-xs leading-5 text-muted-foreground">{option.description}</p>
-                  <Link
-                    href={`/templates/${option.slug}`}
-                    className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary underline-offset-4 hover:underline"
-                  >
-                    Ver demo
-                    <ArrowUpRight className="size-3" aria-hidden="true" />
-                  </Link>
-                </div>
+              <input
+                type="radio"
+                id={id}
+                name="template"
+                value={option.slug}
+                checked={active}
+                onChange={() => setSelected(option.slug)}
+                className="sr-only"
+              />
+              <div className="flex items-start justify-between gap-3">
+                <span className="text-sm font-semibold">{option.name}</span>
+                <span
+                  className={`grid size-5 shrink-0 place-items-center rounded-full border transition-colors ${
+                    active ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-transparent'
+                  }`}
+                  aria-hidden="true"
+                >
+                  <Check className="size-3" />
+                </span>
               </div>
-            </div>
+              <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{option.description}</p>
+              <span className="mt-2 text-[0.7rem] font-medium text-muted-foreground">
+                {option.supportsVideo ? 'Incluye espacio para un video' : 'Solo fotos y texto'}
+              </span>
+            </label>
           )
         })}
       </div>
+
+      <Link
+        href={`/templates/${selected}`}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex w-fit items-center gap-1 text-xs font-semibold text-primary underline-offset-4 hover:underline"
+      >
+        Ver la carta de {current.name.toLowerCase()} completa
+        <ArrowUpRight className="size-3" aria-hidden="true" />
+      </Link>
 
       <div>
         <button
           type="button"
           onClick={create}
           disabled={isPending}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
           {isPending ? 'Creando…' : `Crear carta de ${current.name.toLowerCase()}`}

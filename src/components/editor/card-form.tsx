@@ -68,6 +68,17 @@ export function CardForm({ card, initialContent, initialMedia }: Props) {
     return () => window.clearTimeout(timer)
   }, [content, saveNow])
 
+  // Autosave debounces 800ms, so closing the tab mid-edit would lose the last
+  // keystrokes. Only guard while there is something unsaved and not yet saving.
+  useEffect(() => {
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!dirtyRef.current || status === 'saved') return
+      event.preventDefault()
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [status])
+
   const onChange = useCallback((key: string, value: unknown) => {
     dirtyRef.current = true
     setContent((current) => ({ ...current, [key]: value }))

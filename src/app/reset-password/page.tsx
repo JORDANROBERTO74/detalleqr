@@ -22,8 +22,8 @@ export default async function ResetPasswordPage() {
   if (!allowed) redirect('/login?error=auth')
 
   return (
-    <main className="min-h-screen bg-background px-4 text-foreground sm:px-6">
-      <div className="mx-auto w-full max-w-2xl">
+    <main id="main" className="min-h-screen bg-background text-foreground">
+      <div>
         <ResetPasswordView />
       </div>
     </main>

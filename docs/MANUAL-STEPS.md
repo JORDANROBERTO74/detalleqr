@@ -8,8 +8,7 @@ Everything that cannot be committed: project setup, keys and dashboard switches.
 | --- | --- |
 | Supabase project | created: `detalleqr` · ref `rijitnftliglgzequsea` · `sa-east-1` |
 | API URL | `https://rijitnftliglgzequsea.supabase.co` |
-| Migrations | applied: `email_identities`, `cards`, `rls`, `storage`, `disposable_domains`, `security_hardening`, `storage_limits`, `order_payment_details`, `data_integrity`, `merge_select_policies` (10,115 domains) |
-| **Pending migration** | `template_registry` — widens `cards_template_slug_check` to allow `birthday`. Creating a birthday card fails until it is applied. |
+| Migrations | applied: `email_identities`, `cards`, `rls`, `storage`, `disposable_domains`, `security_hardening`, `storage_limits`, `order_payment_details`, `data_integrity`, `merge_select_policies`, `template_registry` (10,115 domains) |
 | Storage bucket | `cards` created (public reads, owner writes, 30 MB / MIME allowlist) |
 | `.env.local` | URL, anon key and `CRON_SECRET` filled |
 | **Pending** | service role key, email confirmation off, site URL, Resend, Stripe, Vercel |
@@ -19,7 +18,7 @@ Everything that cannot be committed: project setup, keys and dashboard switches.
 1. **Project Settings → API**: copy the `service_role` key into `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`. Nothing that touches payments, cron or admin reads works without it.
 2. Authentication → Providers → Email: disable **Confirm email**; password min 8 with lower/upper/digit.
 3. Authentication → URL Configuration: Site URL `http://localhost:3000`, and add `http://localhost:3000/auth/confirm` (plus the production equivalents) to the allow list.
-4. Migrations are already applied, except `20261129100000_template_registry.sql`, which must be run before anyone creates a birthday card. To re-apply them on another project, run the files in `supabase/migrations/` in filename order (SQL editor or CLI). Remote versions are timestamped at application time, so `supabase db push` would see them as unapplied.
+4. All migrations are applied, including `template_registry` (widens `cards_template_slug_check` to allow `birthday`). To re-apply them on another project, run the files in `supabase/migrations/` in filename order (SQL editor or CLI). Remote versions are timestamped at application time, so `supabase db push` would see them as unapplied.
 5. Storage: bucket `cards` and its four policies already exist.
 6. Authentication → Hooks → **Send email**: point to `https://<domain>/api/auth/send-email`, copy the secret into `SEND_EMAIL_HOOK_SECRET`.
 7. Optional: Authentication → Hooks → **Before user created** → deploy `supabase/functions/before-user-created` and add its secret.

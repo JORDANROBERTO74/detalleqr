@@ -1,16 +1,17 @@
 'use client'
 
-import Image from 'next/image'
 import { Star, Trash2 } from 'lucide-react'
+import Image from 'next/image'
 import { MediaUploader } from './media-uploader'
 import { mediaUrl } from '@/lib/media/url'
 import type { MediaRow } from '@/lib/supabase/database.types'
-import type { GraduationContent } from '@/lib/templates/graduation/schema'
 
 type Props = {
   cardId: string
-  content: GraduationContent
+  content: Record<string, unknown>
   media: MediaRow[]
+  /** Video is per-template: birthdays have none, so the block is not offered. */
+  supportsVideo: boolean
   disabled?: boolean
   onUploaded: (media: MediaRow) => void
   onBusyChange?: (busy: boolean) => void
@@ -18,11 +19,22 @@ type Props = {
   onSetCover: (mediaId: string) => void
 }
 
-export function MediaSection({ cardId, content, media, disabled, onUploaded, onBusyChange, onRemove, onSetCover }: Props) {
+export function MediaSection({
+  cardId,
+  content,
+  media,
+  supportsVideo,
+  disabled,
+  onUploaded,
+  onBusyChange,
+  onRemove,
+  onSetCover,
+}: Props) {
+  const coverPhoto = typeof content.coverPhoto === 'string' ? content.coverPhoto : ''
   const images = media.filter((item) => item.kind === 'image')
   const video = media.find((item) => item.kind === 'video')
-  const cover = images.find((item) => item.id === content.coverPhoto)
-  const gallery = images.filter((item) => item.id !== content.coverPhoto)
+  const cover = images.find((item) => item.id === coverPhoto)
+  const gallery = images.filter((item) => item.id !== coverPhoto)
 
   return (
     <div className="flex flex-col gap-6">
@@ -91,32 +103,34 @@ export function MediaSection({ cardId, content, media, disabled, onUploaded, onB
         ) : null}
       </section>
 
-      <section>
-        <h2 className="mb-2 text-sm font-semibold">Video</h2>
-        {video ? (
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
-            <video src={mediaUrl(video.object_key)} controls playsInline preload="metadata" className="aspect-video w-full" />
-            <div className="flex justify-end p-2">
-              <button
-                type="button"
-                onClick={() => onRemove(video)}
-                className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-destructive transition hover:bg-muted"
-              >
-                <Trash2 className="size-3.5" aria-hidden="true" />
-                Eliminar video
-              </button>
+      {supportsVideo ? (
+        <section>
+          <h2 className="mb-2 text-sm font-semibold">Video</h2>
+          {video ? (
+            <div className="overflow-hidden rounded-lg border border-border bg-card">
+              <video src={mediaUrl(video.object_key)} controls playsInline preload="metadata" className="aspect-video w-full" />
+              <div className="flex justify-end p-2">
+                <button
+                  type="button"
+                  onClick={() => onRemove(video)}
+                  className="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-destructive transition hover:bg-muted"
+                >
+                  <Trash2 className="size-3.5" aria-hidden="true" />
+                  Eliminar video
+                </button>
+              </div>
             </div>
-          </div>
-        ) : (
-          <MediaUploader
-            cardId={cardId}
-            kind="video"
-            disabled={disabled}
-            onUploaded={onUploaded}
-            onBusyChange={onBusyChange}
-          />
-        )}
-      </section>
+          ) : (
+            <MediaUploader
+              cardId={cardId}
+              kind="video"
+              disabled={disabled}
+              onUploaded={onUploaded}
+              onBusyChange={onBusyChange}
+            />
+          )}
+        </section>
+      ) : null}
     </div>
   )
 }

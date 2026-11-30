@@ -10,10 +10,17 @@ export type CardStatus = 'draft' | 'published'
 export type MediaKind = 'image' | 'video'
 export type OrderStatus = 'pending' | 'paid' | 'refunded' | 'disputed'
 
+/**
+ * Mirrors the `cards_template_slug_check` constraint. Adding a template means a
+ * migration; `src/lib/templates/index.ts` is the source of truth and
+ * `index.test.ts` keeps the two lists in step.
+ */
+export type TemplateSlug = 'graduation' | 'birthday'
+
 export type CardRow = {
   id: string
   user_id: string
-  template_slug: string
+  template_slug: TemplateSlug
   slug: string
   status: CardStatus
   paid_at: string | null
@@ -69,7 +76,7 @@ export type Database = {
         CardRow,
         {
           user_id: string
-          template_slug: string
+          template_slug: TemplateSlug
           slug: string
           status?: CardStatus
           id?: string

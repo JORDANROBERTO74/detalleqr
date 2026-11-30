@@ -1,12 +1,12 @@
 'use client'
 
-import { graduationFields, type GraduationField } from '@/lib/templates/graduation/fields'
-import type { GraduationContent } from '@/lib/templates/graduation/schema'
+import type { TemplateField } from '@/lib/templates/types'
 
 type Props = {
-  content: GraduationContent
+  fields: TemplateField[]
+  content: Record<string, unknown>
   fieldErrors: Record<string, string>
-  onChange: (key: keyof GraduationContent, value: unknown) => void
+  onChange: (key: string, value: unknown) => void
 }
 
 function Field({
@@ -15,8 +15,8 @@ function Field({
   error,
   onChange,
 }: {
-  field: GraduationField
-  content: GraduationContent
+  field: TemplateField
+  content: Record<string, unknown>
   error?: string
   onChange: Props['onChange']
 }) {
@@ -60,9 +60,9 @@ function Field({
       ) : (
         <input
           {...shared}
-          type={field.kind === 'number' ? 'number' : 'text'}
+          type={field.kind === 'number' ? 'number' : field.kind === 'date' ? 'date' : 'text'}
           inputMode={field.kind === 'number' ? 'numeric' : undefined}
-          maxLength={field.maxLength}
+          maxLength={field.kind === 'date' ? undefined : field.maxLength}
           value={field.kind === 'number' ? Number(value) || '' : String(value ?? '')}
           onChange={(event) =>
             onChange(field.name, field.kind === 'number' ? Number(event.target.value) : event.target.value)
@@ -84,10 +84,10 @@ function Field({
   )
 }
 
-export function TemplateFields({ content, fieldErrors, onChange }: Props) {
+export function TemplateFields({ fields, content, fieldErrors, onChange }: Props) {
   return (
     <div className="flex flex-col gap-5">
-      {graduationFields.map((field) => (
+      {fields.map((field) => (
         <Field
           key={field.name}
           field={field}

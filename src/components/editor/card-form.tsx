@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Eye, Loader2 } from 'lucide-react'
 import type { CardRow, MediaRow } from '@/lib/supabase/database.types'
-import type { GraduationContent } from '@/lib/templates/graduation/schema'
 import { saveCardAction } from '@/lib/cards/actions'
 import { deleteMediaAction } from '@/lib/media/actions'
 import { publishBlockers } from '@/lib/cards/can-publish'
@@ -15,15 +14,18 @@ import { MediaSection } from './media-section'
 import { PreviewSheet } from './preview-sheet'
 import { PublishBar } from './publish-bar'
 import { DeleteDraftButton } from './delete-draft-button'
+import { EDITOR_TEMPLATES } from './template-registry'
 
 type Props = {
   card: CardRow
-  initialContent: GraduationContent
+  initialContent: Record<string, unknown>
   initialMedia: MediaRow[]
 }
 
 export function CardForm({ card, initialContent, initialMedia }: Props) {
-  const [content, setContent] = useState<GraduationContent>(initialContent)
+  const template = EDITOR_TEMPLATES[card.template_slug]
+  const supportsVideo = template.supportsVideo
+  const [content, setContent] = useState<Record<string, unknown>>(initialContent)
   const [media, setMedia] = useState<MediaRow[]>(initialMedia)
   const [status, setStatus] = useState<SaveStatus>('idle')
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -37,7 +39,7 @@ export function CardForm({ card, initialContent, initialMedia }: Props) {
 
   // Saves are serialized: an older response must never overwrite a newer edit,
   // and beforePay() waits for the whole chain before opening Stripe.
-  const saveNow = useCallback((data: GraduationContent): Promise<boolean> => {
+  const saveNow = useCallback((data: Record<string, unknown>): Promise<boolean> => {
     const run = saveChainRef.current.then(async () => {
       setStatus('saving')
       setSaveError(null)
@@ -66,9 +68,9 @@ export function CardForm({ card, initialContent, initialMedia }: Props) {
     return () => window.clearTimeout(timer)
   }, [content, saveNow])
 
-  const onChange = useCallback((key: keyof GraduationContent, value: unknown) => {
+  const onChange = useCallback((key: string, value: unknown) => {
     dirtyRef.current = true
-    setContent((current) => ({ ...current, [key]: value }) as GraduationContent)
+    setContent((current) => ({ ...current, [key]: value }))
   }, [])
 
   const handleUploaded = useCallback((item: MediaRow) => {
@@ -77,7 +79,8 @@ export function CardForm({ card, initialContent, initialMedia }: Props) {
     setContent((current) => {
       if (item.kind === 'video') return { ...current, video: item.id }
       if (!current.coverPhoto) return { ...current, coverPhoto: item.id }
-      return { ...current, gallery: [...current.gallery, item.id] }
+      const gallery = Array.isArray(current.gallery) ? (current.gallery as string[]) : []
+      return { ...current, gallery: [...gallery, item.id] }
     })
   }, [])
 
@@ -95,24 +98,28 @@ export function CardForm({ card, initialContent, initialMedia }: Props) {
     dirtyRef.current = true
     setContent((current) => {
       if (item.kind === 'video') return { ...current, video: '' }
+
+      const gallery = Array.isArray(current.gallery) ? (current.gallery as string[]) : []
+
       if (current.coverPhoto === item.id) {
-        const [nextCover, ...rest] = current.gallery
+        const [nextCover, ...rest] = gallery
         return { ...current, coverPhoto: nextCover ?? '', gallery: rest }
       }
-      return { ...current, gallery: current.gallery.filter((id) => id !== item.id) }
+      return { ...current, gallery: gallery.filter((id) => id !== item.id) }
     })
   }, [])
 
   const handleSetCover = useCallback((mediaId: string) => {
     dirtyRef.current = true
     setContent((current) => {
-      const gallery = current.gallery.filter((id) => id !== mediaId)
-      const nextGallery = current.coverPhoto ? [...gallery, current.coverPhoto] : gallery
+      const gallery = Array.isArray(current.gallery) ? (current.gallery as string[]) : []
+      const remaining = gallery.filter((id) => id !== mediaId)
+      const nextGallery = current.coverPhoto ? [...remaining, current.coverPhoto as string] : remaining
       return { ...current, coverPhoto: mediaId, gallery: nextGallery }
     })
   }, [])
 
-  const blockers = publishBlockers(content, media)
+  const blockers = publishBlockers({ template, content, media })
   const paid = Boolean(card.paid_at)
   const published = card.status === 'published'
 
@@ -127,7 +134,7 @@ export function CardForm({ card, initialContent, initialMedia }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="font-serif text-3xl tracking-tight">Graduación</h1>
+              <h1 className="font-serif text-3xl tracking-tight">{template.name}</h1>
               <StatusBadge status={card.status} paid={paid} />
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -165,11 +172,12 @@ export function CardForm({ card, initialContent, initialMedia }: Props) {
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-8">
-          <TemplateFields content={content} fieldErrors={fieldErrors} onChange={onChange} />
+          <TemplateFields fields={template.fields} content={content} fieldErrors={fieldErrors} onChange={onChange} />
           <MediaSection
             cardId={card.id}
             content={content}
             media={media}
+            supportsVideo={supportsVideo}
             disabled={busy}
             onUploaded={handleUploaded}
             onBusyChange={setBusy}
@@ -191,7 +199,13 @@ export function CardForm({ card, initialContent, initialMedia }: Props) {
         </aside>
       </div>
 
-      <PreviewSheet open={previewOpen} onClose={() => setPreviewOpen(false)} content={content} media={media} />
+      <PreviewSheet
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        templateSlug={card.template_slug}
+        content={content}
+        media={media}
+      />
     </div>
   )
 }

@@ -6,8 +6,7 @@ import { requireUser } from '@/lib/supabase/server'
 import { getCardForUser, type CardDetail } from '@/lib/cards/queries'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { fulfillCheckoutSession } from '@/lib/payments/fulfill'
-import { GraduationCard } from '@/lib/templates/graduation/card'
-import { mediaUrl } from '@/lib/media/url'
+import { resolveMediaUrls } from '@/lib/media/urls'
 import { QrPanel } from '@/components/cards/qr-panel'
 import { PaymentPoller } from '@/components/payments/payment-poller'
 import { siteUrl } from '@/lib/email/links'
@@ -68,11 +67,11 @@ async function PaymentResult({ detail, sessionId, userId }: { detail: CardDetail
     }
   }
 
-  const byId = new Map(detail.media.map((item) => [item.id, item]))
-  const urlOf = (id: string) => {
-    const item = byId.get(id)
-    return item ? mediaUrl(item.object_key) : null
-  }
+  const { Card } = detail.template
+  const media = resolveMediaUrls(detail.media)
+  const coverPhoto = typeof detail.content.coverPhoto === 'string' ? detail.content.coverPhoto : ''
+  const gallery = Array.isArray(detail.content.gallery) ? (detail.content.gallery as string[]) : []
+  const video = typeof detail.content.video === 'string' ? detail.content.video : ''
 
   return (
     <div className="flex flex-col gap-6">
@@ -92,12 +91,14 @@ async function PaymentResult({ detail, sessionId, userId }: { detail: CardDetail
 
       <section>
         <h2 className="mb-3 text-sm font-semibold">Así la verá quien escanee</h2>
-        <GraduationCard
-          content={detail.content}
-          coverPhotoUrl={urlOf(detail.content.coverPhoto)}
-          galleryUrls={detail.content.gallery.map(urlOf).filter((url): url is string => Boolean(url))}
-          videoUrl={urlOf(detail.content.video)}
-        />
+        <div className="mx-auto h-[70dvh] w-full max-w-sm overflow-hidden rounded-xl border border-border">
+          <Card
+            content={detail.content}
+            coverPhotoUrl={media.urlOf(coverPhoto)}
+            galleryUrls={media.urlsOf(gallery)}
+            videoUrl={media.urlOf(video)}
+          />
+        </div>
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-3">

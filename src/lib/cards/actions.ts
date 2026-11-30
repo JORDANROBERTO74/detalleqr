@@ -3,10 +3,11 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireUser } from '@/lib/supabase/server'
+import type { Json } from '@/lib/supabase/database.types'
 import { generateCardSlug } from '@/lib/cards/slug'
 import { fieldErrors } from '@/lib/auth/schemas'
 import { rateLimitAsync } from '@/lib/auth/rate-limit'
-import { DEFAULT_TEMPLATE } from '@/lib/templates'
+import { DEFAULT_TEMPLATE, getTemplate, isTemplateSlug } from '@/lib/templates'
 import { parseCardContentForSave } from './validation'
 import { MAX_DRAFT_CARDS } from '@/lib/media/limits'
 
@@ -19,8 +20,14 @@ export type ActionState = {
   savedAt?: string
 }
 
-export async function createCardAction(): Promise<ActionState> {
+export async function createCardAction(input?: { templateSlug?: string }): Promise<ActionState> {
   const { supabase, user } = await requireUser()
+
+  const requested = input?.templateSlug
+  if (requested !== undefined && !isTemplateSlug(requested)) {
+    return { error: 'Elige una plantilla válida.' }
+  }
+  const templateSlug = requested ?? DEFAULT_TEMPLATE
 
   const limit = await rateLimitAsync(`create-card:${user.id}`, { limit: 10, windowMs: HOUR })
   if (!limit.ok) return { error: 'Demasiadas cartas creadas. Inténtalo más tarde.' }
@@ -39,7 +46,7 @@ export async function createCardAction(): Promise<ActionState> {
     .from('cards')
     .insert({
       user_id: user.id,
-      template_slug: DEFAULT_TEMPLATE,
+      template_slug: templateSlug,
       slug: generateCardSlug(),
       status: 'draft',
     })
@@ -59,16 +66,19 @@ export async function saveCardAction(input: { cardId: string; data: unknown }): 
 
   const { data: card } = await supabase
     .from('cards')
-    .select('id, status')
+    .select('id, status, template_slug')
     .eq('id', input.cardId)
     .eq('user_id', user.id)
     .maybeSingle()
 
   if (!card) return { error: 'No encontramos esa carta.' }
 
+  const template = getTemplate(card.template_slug)
+  if (!template) return { error: 'Esta carta usa una plantilla que ya no existe.' }
+
   // A published card is live behind a printed QR: saving invalid content would
   // take it offline. Drafts may be saved incomplete.
-  const parsed = parseCardContentForSave(input.data, card.status === 'published')
+  const parsed = parseCardContentForSave(template, input.data, card.status === 'published')
 
   if (!parsed.success) {
     return {
@@ -82,7 +92,7 @@ export async function saveCardAction(input: { cardId: string; data: unknown }): 
 
   const { error } = await supabase
     .from('card_content')
-    .upsert({ card_id: card.id, data: parsed.data }, { onConflict: 'card_id' })
+    .upsert({ card_id: card.id, data: parsed.data as Json }, { onConflict: 'card_id' })
 
   if (error) return { error: 'No pudimos guardar los cambios.' }
 

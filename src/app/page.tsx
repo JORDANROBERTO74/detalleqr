@@ -80,13 +80,22 @@ export default function HomePage() {
             Pagas {formatUsd(PRICE_USD_CENTS)} una sola vez, cuando tu carta está terminada. Recibes el enlace, el
             QR para descargar y un correo con todo.
           </p>
-          <Link
-            href="/templates/graduation"
-            className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            Ver la plantilla de graduación
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+            <Link
+              href="/templates/graduation"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Ver la plantilla de graduación
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/templates/birthday"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Ver la plantilla de cumpleaños
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
         </section>
       </main>
 

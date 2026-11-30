@@ -12,6 +12,7 @@ Four tables plus Supabase Storage. PostgreSQL, `timestamptz`, `text` + `check` c
 ## Rules in the database
 
 - `cards_enforce_publish_rules`: `status='published'` requires `paid_at`; sets `published_at`. A user JWT can never change `paid_at`, `published_at`, `slug`, `user_id`, or publish an unpaid card — only the service role or direct SQL can.
+- `cards_template_slug_check`: `template_slug in ('graduation', 'birthday')`. The list must match `src/lib/templates/index.ts`; `index.test.ts` asserts it, because the database cannot import the registry.
 - `card_content_set_updated_at`: maintains `updated_at`.
 - `orders.card_id` is unique: a second Checkout session reuses the row instead of creating another charge path.
 - Media objects live at `{card_id}/{media_id}.{ext}`; the first folder is the authorization boundary (the bucket-level limits cap size and MIME).

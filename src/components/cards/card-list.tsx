@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowUpRight, Plus } from 'lucide-react'
 import type { CardSummary } from '@/lib/cards/queries'
+import { getTemplateOrDefault } from '@/lib/templates'
 import { StatusBadge } from './status-badge'
 
 const dateFormat = new Intl.DateTimeFormat('es-BO', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -18,7 +19,7 @@ export function CardList({ cards, truncated = false }: { cards: CardSummary[]; t
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                    Graduación
+                    {getTemplateOrDefault(card.template_slug).name}
                   </p>
                   <StatusBadge status={card.status} paid={Boolean(card.paid_at)} />
                 </div>

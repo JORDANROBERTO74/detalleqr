@@ -33,7 +33,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ url: `/admin/cards/${detail.card.id}/ready` })
   }
 
-  const blockers = publishBlockers(detail.content, detail.media)
+  const blockers = publishBlockers({
+    template: detail.template,
+    content: detail.content,
+    media: detail.media,
+  })
   if (blockers.length > 0) {
     return NextResponse.json({ error: blockers[0] }, { status: 422 })
   }
@@ -87,7 +91,7 @@ export async function POST(request: Request) {
           currency: PRICE_CURRENCY,
           unit_amount: PRICE_USD_CENTS,
           product_data: {
-            name: 'Carta DetalleQR · Graduación',
+            name: `Carta DetalleQR · ${detail.template.name}`,
             description: 'Enlace permanente y código QR descargable.',
           },
         },

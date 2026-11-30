@@ -1,7 +1,7 @@
 import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import type { CardRow, MediaRow } from '@/lib/supabase/database.types'
-import { graduationSchema, emptyGraduationContent, type GraduationContent } from '@/lib/templates/graduation/schema'
+import { getTemplateOrDefault, type TemplateDefinition } from '@/lib/templates'
 
 export type CardSummary = Pick<
   CardRow,
@@ -13,19 +13,23 @@ export const MAX_CARDS_LISTED = 50
 
 export type CardDetail = {
   card: CardRow
-  content: GraduationContent
+  /** The template the row says it is; the schema, fields and card come from here. */
+  template: TemplateDefinition
+  content: Record<string, unknown>
   media: MediaRow[]
 }
 
 /** Drafts are allowed to be incomplete; publishing validates the full schema. */
-export function parseLooseContent(data: unknown): GraduationContent {
-  const parsed = graduationSchema.partial().safeParse(data ?? {})
-  return parsed.success ? { ...emptyGraduationContent, ...parsed.data } : emptyGraduationContent
+export function parseLooseContent(data: unknown, template: TemplateDefinition): Record<string, unknown> {
+  const empty = template.emptyContent as Record<string, unknown>
+  const parsed = template.partialSchema.safeParse(data ?? {})
+  if (!parsed.success) return { ...empty }
+  return { ...empty, ...(parsed.data as Record<string, unknown>) }
 }
 
-export function parseContent(data: unknown): GraduationContent | null {
-  const parsed = graduationSchema.safeParse(data ?? {})
-  return parsed.success ? parsed.data : null
+export function parseContent(data: unknown, template: TemplateDefinition): Record<string, unknown> | null {
+  const parsed = template.schema.safeParse(data ?? {})
+  return parsed.success ? (parsed.data as Record<string, unknown>) : null
 }
 
 export const getUserCards = cache(async (userId: string): Promise<CardSummary[]> => {
@@ -52,6 +56,8 @@ export const getCardForUser = cache(async (userId: string, cardId: string): Prom
 
   if (!card) return null
 
+  const template = getTemplateOrDefault(card.template_slug)
+
   const [{ data: content }, { data: media }] = await Promise.all([
     supabase.from('card_content').select('data').eq('card_id', card.id).maybeSingle(),
     supabase.from('media').select('*').eq('card_id', card.id).order('sort_order', { ascending: true }),
@@ -59,7 +65,8 @@ export const getCardForUser = cache(async (userId: string, cardId: string): Prom
 
   return {
     card,
-    content: parseLooseContent(content?.data),
+    template,
+    content: parseLooseContent(content?.data, template),
     media: media ?? [],
   }
 })
@@ -75,13 +82,15 @@ export const getPublicCardBySlug = cache(async (slug: string) => {
 
   if (!card || card.status !== 'published') return null
 
+  const template = getTemplateOrDefault(card.template_slug)
+
   const [{ data: content }, { data: media }] = await Promise.all([
     supabase.from('card_content').select('data').eq('card_id', card.id).maybeSingle(),
     supabase.from('media').select('*').eq('card_id', card.id).order('sort_order', { ascending: true }),
   ])
 
-  const parsed = parseContent(content?.data)
+  const parsed = parseContent(content?.data, template)
   if (!parsed) return null
 
-  return { card, content: parsed, media: media ?? [] }
+  return { card, template, content: parsed, media: media ?? [] }
 })

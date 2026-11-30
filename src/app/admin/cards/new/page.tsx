@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
-import { NewCardForm } from './new-card-form'
+import { listTemplates } from '@/lib/templates'
+import { TemplatePicker } from '@/components/editor/template-picker'
 
 export const metadata: Metadata = {
   title: 'Nueva carta',
@@ -16,13 +17,13 @@ export default function NewCardPage() {
       </Link>
 
       <div>
-        <h1 className="font-serif text-3xl tracking-tight">Plantilla de graduación</h1>
+        <h1 className="font-serif text-3xl tracking-tight">¿Qué quieres regalar?</h1>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Fotos, nombre y dedicatoria. Después podrás añadir un video y ver cómo queda antes de pagar.
+          Elige una plantilla. Después podrás escribir, añadir fotos y ver cómo queda antes de pagar.
         </p>
       </div>
 
-      <NewCardForm />
+      <TemplatePicker options={listTemplates()} />
     </div>
   )
 }

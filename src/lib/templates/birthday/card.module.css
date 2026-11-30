@@ -1,0 +1,595 @@
+/* Birthday letter, v1. Palette and structure are deliberately unlike the
+   graduation ceremony piece: a swipeable deck of day cards on ink, not a
+   sequence of centred scenes on cream. */
+
+.root {
+  --ink: #1d1b4b;
+  --ink-soft: #2b2861;
+  --coral: #ff5d47;
+  --lemon: #ffd447;
+  --mint: #57d0b0;
+  --paper: #fff8ee;
+  --muted: #a29ad9;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --brand-bar: 2rem;
+
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  color-scheme: dark;
+  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.root::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: radial-gradient(rgba(255, 248, 238, 0.09) 1px, transparent 1px);
+  background-size: 18px 18px;
+  content: '';
+  pointer-events: none;
+}
+
+.root button {
+  font: inherit;
+  cursor: pointer;
+}
+.root button:focus-visible,
+.root a:focus-visible {
+  outline: 2px solid var(--lemon);
+  outline-offset: 3px;
+}
+.root ::selection {
+  background: var(--coral);
+  color: var(--ink);
+}
+
+.deck {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.deck::-webkit-scrollbar {
+  display: none;
+}
+
+.cardSlot {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9rem;
+  padding: calc(var(--safe-top) + 2.2rem) 1.5rem calc(var(--safe-bottom) + var(--brand-bar) + 2.4rem);
+  overflow-y: auto;
+  text-align: center;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.display {
+  margin: 0;
+  font-family: var(--font-bricolage), var(--font-dm-sans), system-ui, sans-serif;
+  font-size: clamp(2.6rem, 13vw, 4.4rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-bricolage), var(--font-dm-sans), system-ui, sans-serif;
+  font-size: clamp(1.7rem, 8vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.title em {
+  color: var(--lemon);
+  font-style: normal;
+}
+
+.copy {
+  max-width: 22rem;
+  margin: 0;
+  color: #ddd6f5;
+  font-size: 0.92rem;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+/* ---------- card 1: the cake ---------- */
+.cakeWrap {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: min(100%, 20rem);
+  margin-top: 0.5rem;
+}
+
+.candleRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.42rem;
+  height: 3.1rem;
+}
+
+.candle {
+  position: relative;
+  width: 0.42rem;
+  height: 2.2rem;
+  border-radius: 2px;
+  background: repeating-linear-gradient(-45deg, var(--paper) 0 3px, var(--coral) 3px 6px);
+  transform-origin: bottom center;
+  animation: sway 3.4s ease-in-out infinite alternate;
+}
+.candle:nth-child(2n) {
+  animation-delay: -1.1s;
+}
+.candle:nth-child(3n) {
+  animation-delay: -2.3s;
+}
+
+.candle::after {
+  position: absolute;
+  top: -0.72rem;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.78rem;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 50% 70%, #fff6c9, var(--lemon) 55%, var(--coral));
+  box-shadow: 0 0 12px rgba(255, 212, 71, 0.75);
+  content: '';
+  transform: translateX(-50%) scale(1);
+  transform-origin: bottom center;
+  transition: opacity 220ms ease, transform 320ms var(--ease-out);
+  animation: flicker 1.4s ease-in-out infinite alternate;
+}
+.candle:nth-child(3n)::after {
+  animation-delay: -0.7s;
+}
+
+.candleOut::after {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.2);
+}
+
+.moreCandles {
+  align-self: center;
+  color: var(--lemon);
+  font-family: var(--font-bricolage), var(--font-dm-sans), system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.cake {
+  position: relative;
+  width: 100%;
+  height: 6.4rem;
+  border-radius: 1.1rem 1.1rem 0.5rem 0.5rem;
+  background: linear-gradient(180deg, var(--coral) 0 32%, var(--paper) 32% 62%, var(--mint) 62%);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.32);
+}
+.cake::before {
+  position: absolute;
+  top: 30%;
+  left: 0;
+  width: 100%;
+  height: 0.55rem;
+  background: radial-gradient(circle at 12% 0, var(--paper) 0 0.28rem, transparent 0.29rem) repeat-x;
+  background-size: 1.9rem 0.55rem;
+  content: '';
+}
+.cake::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 0.9rem;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: var(--ink-soft);
+  content: '';
+}
+
+.plate {
+  width: min(100%, 21.5rem);
+  height: 0.55rem;
+  border-radius: 999px;
+  background: rgba(255, 248, 238, 0.16);
+}
+
+.blowHint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---------- card 2: countdown ---------- */
+.countWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  width: min(100%, 19rem);
+  padding: 1.4rem 1rem;
+  border: 2px solid var(--ink-soft);
+  border-radius: 1.4rem;
+  background: var(--ink-soft);
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 238, 0.07);
+}
+
+.countValue {
+  color: var(--lemon);
+  font-family: var(--font-bricolage), var(--font-dm-sans), system-ui, sans-serif;
+  font-size: clamp(3.4rem, 18vw, 5rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.countLabel {
+  color: var(--muted);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.todayValue {
+  color: var(--coral);
+  font-family: var(--font-bricolage), var(--font-dm-sans), system-ui, sans-serif;
+  font-size: clamp(2rem, 11vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.ageLine {
+  margin: 0;
+  color: #ddd6f5;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+/* ---------- card 3: bento gallery ---------- */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  width: min(100%, 20rem);
+  height: clamp(12rem, 38dvh, 20rem);
+  margin: 0;
+}
+
+.tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  background: var(--ink-soft);
+}
+
+.tileImg {
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+/* The active photo takes the full height; thumbnails stack beside it. */
+.tileHero {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.tileStrip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-height: 0;
+}
+
+.thumb {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--ink-soft);
+  transition: transform 150ms var(--ease-out);
+}
+.thumb:active {
+  transform: scale(0.96);
+}
+
+.tileSingle {
+  grid-column: span 3;
+  grid-row: span 2;
+}
+
+.counter {
+  position: absolute;
+  right: 0.55rem;
+  bottom: 0.5rem;
+  z-index: 2;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(29, 27, 75, 0.72);
+  color: var(--paper);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+/* ---------- card 4: the message ---------- */
+.messageCard {
+  width: min(100%, 22rem);
+  max-height: min(58dvh, 26rem);
+  overflow-y: auto;
+  padding: 1.35rem 1.25rem;
+  border-radius: 1.2rem;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+}
+.messageCard .eyebrow {
+  color: var(--coral);
+  text-align: center;
+}
+.messageCopy {
+  margin: 0 0 0.9rem;
+  font-size: 0.92rem;
+  line-height: 1.8;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+.messageCopy:last-of-type {
+  margin-bottom: 0;
+}
+.signoff {
+  margin: 1.25rem 0 0;
+  color: #5b577f;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  text-align: right;
+}
+.signoff strong {
+  display: block;
+  color: var(--ink);
+  font-family: var(--font-bricolage), var(--font-dm-sans), system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- card 5: close ---------- */
+.closeWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+}
+
+.closePhoto {
+  position: relative;
+  width: min(62vw, 13rem);
+  aspect-ratio: 1;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 1.4rem;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.36);
+}
+.closePhoto .tileImg {
+  object-position: center 40%;
+}
+
+.closeNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* ---------- shared controls ---------- */
+.primary {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  padding: 0.8rem 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--coral);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+.primary:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    background: var(--lemon);
+  }
+}
+
+.nav {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: calc(var(--safe-bottom) + 2.1rem);
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  padding-inline: 1.5rem;
+}
+
+.navButton {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  place-items: center;
+  border: 1px solid rgba(255, 248, 238, 0.22);
+  border-radius: 999px;
+  background: rgba(29, 27, 75, 0.6);
+  color: var(--paper);
+  backdrop-filter: blur(8px);
+  transition: border-color 150ms ease, background-color 150ms ease, opacity 150ms ease;
+}
+.navButton:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  .navButton:not(:disabled):hover {
+    border-color: var(--lemon);
+    background: rgba(43, 40, 97, 0.9);
+  }
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+.dot {
+  width: 0.34rem;
+  height: 0.34rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 248, 238, 0.28);
+  transition: width 220ms var(--ease-out), background-color 220ms ease;
+}
+.dotActive {
+  width: 1.15rem;
+  background: var(--coral);
+}
+
+.brand {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(var(--safe-bottom) + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255, 248, 238, 0.42);
+  font-size: 0.52rem;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover {
+    color: var(--paper);
+  }
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes flicker {
+  from {
+    transform: translateX(-50%) scale(1) rotate(-3deg);
+  }
+  to {
+    transform: translateX(-50%) scale(1.08) rotate(3deg);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+@media (max-height: 640px) {
+  .cake {
+    height: 4.6rem;
+  }
+  .candleRow {
+    height: 2.3rem;
+  }
+  .candle {
+    height: 1.6rem;
+  }
+  .bento {
+    height: clamp(10rem, 34dvh, 15rem);
+  }
+  .card {
+    gap: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

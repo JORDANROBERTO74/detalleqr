@@ -2,7 +2,10 @@ import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import {
+  Bricolage_Grotesque as BricolageGrotesque,
+  DM_Sans as DMSans,
   Inter as V0_Font_Inter,
+  Playfair_Display as PlayfairDisplay,
   Source_Serif_4 as SourceSerif4,
 } from "next/font/google";
 import { ViewTransition } from "react";
@@ -14,6 +17,20 @@ const _inter = V0_Font_Inter({ subsets: ["latin"], variable: "--font-inter" });
 const _sourceSerif = SourceSerif4({
   subsets: ["latin"],
   variable: "--font-source-serif",
+});
+
+// Consumed by the graduation letter (CSS module) only.
+const _dmSans = DMSans({ subsets: ["latin"], variable: "--font-dm-sans" });
+const _playfair = PlayfairDisplay({
+  subsets: ["latin"],
+  variable: "--font-playfair",
+  style: ["normal", "italic"],
+});
+
+// Consumed by the birthday letter (CSS module) only.
+const _bricolage = BricolageGrotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
 });
 
 // Runs before paint so a saved dark theme never flashes light. The detalleqr-theme
@@ -71,7 +88,7 @@ export default function RootLayout({
     <html
       lang="es"
       suppressHydrationWarning
-      className={`${_inter.variable} ${_sourceSerif.variable}`}
+      className={`${_inter.variable} ${_sourceSerif.variable} ${_dmSans.variable} ${_playfair.variable} ${_bricolage.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

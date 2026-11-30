@@ -8,6 +8,8 @@ Status of the v0 build. Code phases are done and verified locally; the unchecked
 - [x] Rebrand: cookies, storage keys, rate-limit prefix, metadata, emails, legal pages
 - [x] Database: `cards`, `card_content`, `media`, `orders`, triggers, RLS, storage bucket and policies
 - [x] Graduation template: zod schema, field metadata, shared presentational card, public demo
+- [x] Template registry: `TemplateDefinition`, dispatch on `template_slug`, template picker on `/admin/cards/new`, `template_registry` migration
+- [x] Birthday template: own schema, fields, card and demos; graduation behaviour unchanged
 - [x] Admin: list with skeleton/empty/error, create flow, slot editor with autosave + manual save, preview sheet
 - [x] Media: signed upload to Supabase Storage, client compression, progress, limits (7 images, 1 video ≤30 s / 30 MB)
 - [x] Publish gate: `publishBlockers()` shared by UI and checkout; price shown on landing and editor
@@ -48,7 +50,7 @@ Status of the v0 build. Code phases are done and verified locally; the unchecked
 
 ## Known limits (documented, not bugs)
 
-- One template in v0; adding another means a deploy.
+- Two templates (`graduation`, `birthday`) dispatched on `cards.template_slug`. A third needs a folder, an entry in `src/lib/templates/index.ts`, a migration widening `cards_template_slug_check` and a deploy.
 - Media bucket is public with random UUID keys; per-card passwords are v1.
 - Video duration is validated in the browser only; no transcoding.
 - No refund flow; a Stripe chargeback is resolved manually.

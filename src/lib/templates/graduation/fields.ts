@@ -2,13 +2,13 @@ import type { GraduationContent } from './schema'
 
 export type GraduationTextField = Exclude<
   keyof GraduationContent,
-  'coverPhoto' | 'gallery' | 'video' | 'graduationYear'
+  'coverPhoto' | 'gallery' | 'video' | 'graduationYear' | 'graduationDate'
 >
 
 export type GraduationField = {
-  name: GraduationTextField | 'graduationYear'
+  name: GraduationTextField | 'graduationYear' | 'graduationDate'
   label: string
-  kind: 'text' | 'textarea' | 'number'
+  kind: 'text' | 'textarea' | 'number' | 'date'
   placeholder?: string
   help?: string
   maxLength?: number
@@ -47,6 +47,12 @@ export const graduationFields: GraduationField[] = [
     kind: 'number',
     placeholder: '2026',
     required: true,
+  },
+  {
+    name: 'graduationDate',
+    label: 'Fecha de graduación',
+    kind: 'date',
+    help: 'Opcional. Activa la cuenta desde el día de la ceremonia.',
   },
   {
     name: 'tagline',

@@ -12,6 +12,11 @@ export const graduationSchema = z.object({
     .int()
     .min(1950, 'Usa un año válido.')
     .max(2100, 'Usa un año válido.'),
+  graduationDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Usa una fecha válida.')
+    .or(z.literal(''))
+    .default(''),
   tagline: z.string().trim().max(140, 'La frase puede tener hasta 140 caracteres.').default(''),
   message: z
     .string()
@@ -31,6 +36,7 @@ export const emptyGraduationContent: GraduationContent = {
   degree: '',
   university: '',
   graduationYear: new Date().getFullYear(),
+  graduationDate: '',
   tagline: '',
   message: '',
   signature: '',
